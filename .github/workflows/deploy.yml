@@ -1,0 +1,54 @@
+
+name: Deploy Fin.me
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finme-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Atualizar aplicação
+        shell: bash
+        run: |
+          set -e
+
+          APP_DIR="/home/vmweb/projeto-web/app"
+
+          rsync -a --delete \
+            --exclude='node_modules/' \
+            "$GITHUB_WORKSPACE/backend/" \
+            "$APP_DIR/backend/"
+
+          rsync -a --delete \
+            "$GITHUB_WORKSPACE/frontend/" \
+            "$APP_DIR/frontend/"
+
+      - name: Instalar dependências
+        run: |
+          cd /home/vmweb/projeto-web/app/backend
+          npm ci --omit=dev
+
+      - name: Reiniciar backend
+        run: |
+          pm2 restart finme-backend
+          pm2 save
+
+      - name: Verificar aplicação
+        run: |
+          sleep 3
+          curl --fail http://localhost:3000/
