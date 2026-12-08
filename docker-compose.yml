@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: finme-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-finme}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the local .env file}
+      POSTGRES_DB: ${DB_NAME:-finme}
+    ports:
+      - "${DB_BIND_ADDRESS:-127.0.0.1}:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/src/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./backend/src/database/migrations/001_new_modules.sql:/docker-entrypoint-initdb.d/03-new-modules.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-finme} -d ${DB_NAME:-finme}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
