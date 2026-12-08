@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Fin.me
 
 Aplicação pessoal de organização financeira com Node.js, Express e PostgreSQL.
@@ -16,3 +17,6 @@ Não publique `.env`, backups, dados pessoais ou credenciais. O `.env` está ign
 ## Aviso de implantação
 
 Este projeto foi criado para uso pessoal local. A API ainda não implementa autenticação de usuários. Não exponha a aplicação à internet nem a use para armazenar dados financeiros de terceiros sem adicionar autenticação/autorização, HTTPS e controles de segurança de produção.
+=======
+# fin.me
+>>>>>>> 441f9006b5d1cc175492f6a91bf4200f3fa17f91
