@@ -1,11 +1,11 @@
 :root { color-scheme: light; }
 body { background: #f5f7f7; }
 .app-header { background: #173b3a; box-shadow: 0 8px 24px rgba(23, 59, 58, .14); }
-.content-header, .content-main { margin-left: 248px; }
+.content-header, .content-main { margin-left: 248px; transition: margin-left .2s ease; }
 .content-header #monthPicker { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.24); }
 .content-header #monthPicker:focus { border-color: #99f6e4; box-shadow: 0 0 0 3px rgba(153,246,228,.18); }
 .legacy-tabs { display: none !important; }
-.side-menu { position: fixed; z-index: 30; inset: 0 auto 0 0; width: 248px; padding: 28px 16px 20px; display: flex; flex-direction: column; background: #fff; border-right: 1px solid #e5e7eb; }
+.side-menu { position: fixed; z-index: 30; inset: 0 auto 0 0; box-sizing: border-box; width: 248px; padding: 28px 16px 20px; display: flex; flex-direction: column; background: #fff; border-right: 1px solid #e5e7eb; transition: width .2s ease, transform .2s ease; }
 .side-brand { display: flex; align-items: center; gap: 10px; padding: 0 12px 28px; color: #173b3a; }
 .side-brand strong { display: block; font-size: 1.25rem; letter-spacing: -.04em; }
 .side-brand small { display: block; color: #94a3b8; font-size: .68rem; margin-top: 2px; }
@@ -18,6 +18,19 @@ body { background: #f5f7f7; }
 .side-footer { margin-top: auto; padding: 14px 12px; color: #94a3b8; font-size: .72rem; line-height: 1.5; }
 .side-footer span { color: #0f766e; }
 .side-toggle { display: none; }
+.side-collapse { position: absolute; right: -13px; top: 30px; width: 26px; height: 26px; border: 1px solid #dce5e1; border-radius: 50%; background: #fff; color: #176b63; box-shadow: 0 2px 8px rgba(15,23,42,.12); font-size: 18px; line-height: 1; cursor: pointer; }
+.side-menu.collapsed { width: 72px; padding-left: 12px; padding-right: 12px; }
+.side-menu.collapsed ~ .content-header, .side-menu.collapsed ~ .content-main { margin-left: 72px; }
+.side-menu.collapsed .side-brand > div, .side-menu.collapsed .side-label, .side-menu.collapsed .side-footer, .side-menu.collapsed .side-section-label { display: none; }
+.side-menu.collapsed .side-link { justify-content: center; padding-left: 8px; padding-right: 8px; }
+.side-menu.collapsed [data-planning] { justify-content: center; gap: 0; padding-left: 8px; padding-right: 8px; font-size: 0; }
+.side-menu.collapsed [data-planning]::before { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; color: #71807b; font-size: 16px; line-height: 1; }
+.side-menu.collapsed [data-planning="recurring"]::before { content: '↻'; }
+.side-menu.collapsed [data-planning="installments"]::before { content: '▤'; }
+.side-menu.collapsed [data-planning="budgets"]::before { content: '◷'; }
+.side-menu.collapsed [data-planning="goals"]::before { content: '◎'; }
+.side-menu.collapsed [data-planning].active::before { color: #176b63; }
+.side-menu.collapsed .side-collapse { right: -12px; }
 .tab { border: 1px solid rgba(148, 163, 184, .28); font-weight: 600; transition: transform .18s, box-shadow .18s, background .18s, color .18s; }
 .tab:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(79, 70, 229, .16); }
 .tab-active { background: #0f766e !important; color: white !important; border-color: transparent; box-shadow: 0 8px 18px rgba(15, 118, 110, .22); }
@@ -46,7 +59,7 @@ button { transition: transform .15s, box-shadow .15s, opacity .15s; }
 button:active { transform: scale(.98); }
 @media (max-width: 640px) { .app-header label { width: 100%; } .app-header input { width: 100%; margin: .5rem 0 0; } }
 @media (min-width: 641px) { #incomeBox form input, #incomeBox form select, #incomeBox form button { min-height: 2.35rem; } }
-@media (max-width: 900px) { .side-menu { transform: translateX(-100%); transition: transform .2s ease; box-shadow: 12px 0 30px rgba(15,23,42,.12); } .side-menu.open { transform: translateX(0); } .side-toggle { display: grid; place-items: center; position: fixed; z-index: 40; left: 14px; top: 14px; width: 38px; height: 38px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; box-shadow: 0 5px 14px rgba(15,118,110,.25); } .content-header, .content-main { margin-left: 0; } .app-header { padding-left: 62px; } }
+@media (max-width: 900px) { .side-menu { transform: translateX(-100%); box-shadow: 12px 0 30px rgba(15,23,42,.12); } .side-menu.open { transform: translateX(0); } .side-collapse { display: none; } .side-toggle { display: grid; place-items: center; position: fixed; z-index: 40; left: 14px; top: 14px; width: 38px; height: 38px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; box-shadow: 0 5px 14px rgba(15,118,110,.25); } .content-header, .content-main, .side-menu.collapsed ~ .content-header, .side-menu.collapsed ~ .content-main { margin-left: 0; } .app-header { padding-left: 62px; } }
 
 /* Direção visual Fin.me: neutra, editorial e sem efeitos decorativos excessivos. */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
