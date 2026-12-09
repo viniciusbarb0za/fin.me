@@ -21,6 +21,14 @@ router.post('/', async (req, res, next) => {
   try { await client.query('BEGIN'); const account = await client.query('UPDATE accounts SET current_balance=current_balance+$1 WHERE id=$2 RETURNING id', [amount, account_id]); if (!account.rowCount) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Conta não encontrada.' }); } const { rows } = await client.query(`INSERT INTO incomes(description,amount,income_date,account_id,notes) VALUES($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5) RETURNING *`, [description.trim(), amount, income_date || null, account_id, notes]); await client.query('COMMIT'); res.status(201).json(rows[0]); } catch (e) { await client.query('ROLLBACK'); next(e); } finally { client.release(); }
 });
 
+router.put('/:id', async (req, res, next) => {
+  if (!validId(req.params.id)) return res.status(400).json({ error: 'ID inválido.' });
+  const { description, amount, income_date, account_id, notes = null } = req.body;
+  if (typeof description !== 'string' || !description.trim() || description.trim().length > 200 || !money(amount) || !validId(account_id) || !validDate(income_date)) return res.status(400).json({ error: 'Informe descrição, valor, data e conta válidos.' });
+  const client = await db.connect();
+  try { await client.query('BEGIN'); const old = (await client.query('SELECT * FROM incomes WHERE id=$1 FOR UPDATE',[req.params.id])).rows[0]; if (!old) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Entrada não encontrada.' }); } await client.query('UPDATE accounts SET current_balance=current_balance-$1 WHERE id=$2',[old.amount,old.account_id]); const account = await client.query('UPDATE accounts SET current_balance=current_balance+$1 WHERE id=$2 RETURNING id',[amount,account_id]); if (!account.rowCount) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Conta não encontrada.' }); } const { rows } = await client.query('UPDATE incomes SET description=$1,amount=$2,income_date=$3,account_id=$4,notes=$5 WHERE id=$6 RETURNING *',[description.trim(),amount,income_date||old.income_date,account_id,notes,req.params.id]); await client.query('COMMIT'); res.json(rows[0]); } catch (e) { await client.query('ROLLBACK'); next(e); } finally { client.release(); }
+});
+
 router.delete('/:id', async (req, res, next) => {
   if (!validId(req.params.id)) return res.status(400).json({ error: 'ID inválido.' });
   const client = await db.connect();
