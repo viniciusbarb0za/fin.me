@@ -3,6 +3,7 @@ const db = require('../config/db');
 const router = express.Router();
 const validId = (id) => /^\d+$/.test(id) && Number(id) > 0;
 const money = (v) => v !== undefined && /^\d{1,10}(\.\d{1,2})?$/.test(String(v)) && Number(v) <= 9999999999.99;
+router.delete('/:id', async (req,res,next) => { if (!validId(req.params.id)) return next(); try { const { rows } = await db.query(`SELECT (SELECT COUNT(*) FROM cards WHERE account_id=$1) cards,(SELECT COUNT(*) FROM incomes WHERE account_id=$1) incomes,(SELECT COUNT(*) FROM expenses WHERE account_id=$1) expenses`,[req.params.id]); const x=rows[0]; const linked=[]; if(Number(x.cards))linked.push(`${x.cards} cartão(ões)`); if(Number(x.incomes))linked.push(`${x.incomes} entrada(s)`); if(Number(x.expenses))linked.push(`${x.expenses} gasto(s)`); if(linked.length)return res.status(409).json({error:`Não é possível excluir esta conta: existem registros vinculados (${linked.join(', ')}). Remova ou transfira esses registros primeiro.`}); next(); } catch(e){next(e);} });
 
 router.get('/', async (req, res, next) => { try { const { rows } = await db.query('SELECT * FROM accounts ORDER BY name'); res.json(rows); } catch (e) { next(e); } });
 router.post('/', async (req, res, next) => {
