@@ -25,8 +25,23 @@ app.use('/api/planning', planningRoutes);
 app.use(express.static(path.resolve(__dirname, '../../frontend')));
 app.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 app.use((error, req, res, next) => {
-  console.error(error);
-  res.status(500).json({ error: 'Erro interno do servidor.' });
+  // O stack completo fica apenas no log; a resposta informa a causa útil para a interface.
+  console.error(`[${req.method} ${req.originalUrl}]`, error);
+  if (res.headersSent) return next(error);
+
+  const isJsonError = error.type === 'entity.parse.failed';
+  const status = Number(error.status || error.statusCode || (isJsonError ? 400 : 500));
+  const safeStatus = status >= 400 && status <= 599 ? status : 500;
+  const response = {
+    error: isJsonError ? 'JSON inválido no corpo da requisição.' : (error.message || 'Erro desconhecido na API.'),
+    status: safeStatus
+  };
+
+  // Erros do PostgreSQL normalmente possuem a explicação mais precisa nestes campos.
+  if (error.code) response.code = error.code;
+  if (error.detail) response.detail = error.detail;
+  if (error.hint) response.hint = error.hint;
+  res.status(safeStatus).json(response);
 });
 
 const port = Number(process.env.PORT || 3000);
